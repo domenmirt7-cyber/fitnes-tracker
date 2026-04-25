@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fitnes Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #e8ff3a;
+    --accent2: #ff6b35;
+    --push: #a78bfa;
+    --pull: #34d399;
+    --legs: #fb923c;
+    --text: #f0f0f0;
+    --muted: #666;
+    --red: #ff4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo { font-family: 'Bebas Neue'; font-size: 28px; color: var(--accent); letter-spacing: 2px; }
+  .date-tag { font-size: 12px; color: var(--muted); background: var(--surface); padding: 4px 10px; border-radius: 20px; }
+
+  .day-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 20px;
+  }
+
+  .day-btn {
+    padding: 14px 8px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Bebas Neue';
+    font-size: 18px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-align: center;
+    transition: all .2s;
+  }
+
+  .day-btn.push.active { border-color: var(--push); color: var(--push); background: #a78bfa15; }
+  .day-btn.pull.active { border-color: var(--pull); color: var(--pull); background: #34d39915; }
+  .day-btn.legs.active { border-color: var(--legs); color: var(--legs); background: #fb923c15; }
+  .day-btn sub { display: block; font-family: 'DM Sans'; font-size: 9px; letter-spacing: 0; margin-top: 2px; color: var(--muted); }
+
+  .section { padding: 0 20px 20px; }
+
+  .section-label {
+    font-family: 'Bebas Neue';
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .exercise-card {
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .exercise-card.active-card { border-color: var(--accent); }
+
+  .ex-header {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    gap: 12px;
+  }
+
+  .ex-num {
+    font-family: 'Bebas Neue';
+    font-size: 22px;
+    color: var(--muted);
+    min-width: 24px;
+  }
+
+  .ex-info { flex: 1; }
+  .ex-name { font-size: 14px; font-weight: 600; }
+  .ex-last { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .ex-chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform .2s;
+  }
+
+  .ex-chevron.open { transform: rotate(180deg); }
+
+  .ex-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ex-body.open { display: block; }
+
+  .sets-grid {
+    display: grid;
+    grid-template-columns: 40px 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .sets-grid-header {
+    display: grid;
+    grid-template-columns: 40px 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 12px;
+    margin-bottom: 4px;
+  }
+
+  .grid-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: .5px;
+  }
+
+  .set-num {
+    font-family: 'Bebas Neue';
+    font-size: 20px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .set-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: 'DM Sans';
+    font-weight: 500;
+    text-align: center;
+    padding: 10px 4px;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  .set-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .set-input.changed { border-color: var(--accent2); color: var(--accent2); }
+
+  .set-input::placeholder { color: var(--muted); font-size: 13px; }
+
+  .notes-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'DM Sans';
+    padding: 8px 12px;
+    margin-top: 10px;
+    resize: none;
+    height: 36px;
+  }
+
+  .notes-input:focus { outline: none; border-color: var(--border); color: var(--text); }
+
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Bebas Neue';
+    font-size: 20px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin: 0 20px;
+    width: calc(100% - 40px);
+    margin-bottom: 20px;
+    transition: opacity .2s;
+  }
+
+  .save-btn:active { opacity: .8; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: #000;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform .3s;
+    z-index: 100;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .history-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans';
+    font-size: 13px;
+    padding: 10px 14px;
+    cursor: pointer;
+    margin: 0 20px 20px;
+    width: calc(100% - 40px);
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 200;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .modal.open { display: block; }
+
+  .modal-box {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 20px;
+    max-width: 390px;
+    margin: 40px auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .modal-title { font-family: 'Bebas Neue'; font-size: 22px; letter-spacing: 1px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+  .history-entry {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .history-date { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .history-day { font-family: 'Bebas Neue'; font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .history-exercises { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .tag.push { background: #a78bfa20; color: var(--push); }
+  .tag.pull { background: #34d39920; color: var(--pull); }
+  .tag.legs { background: #fb923c20; color: var(--legs); }
+
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0; }
+
+  .pavza-badge {
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">FITNES LOG</div>
+  <div class="date-tag" id="dateTag"></div>
+</header>
+
+<div class="day-selector">
+  <div class="day-btn push" onclick="selectDay('push')">PUSH<sub>prsa · rama · triceps</sub></div>
+  <div class="day-btn pull" onclick="selectDay('pull')">PULL<sub>hrbet · biceps</sub></div>
+  <div class="day-btn legs" onclick="selectDay('legs')">LEGS<sub>noge · zadnjica</sub></div>
+</div>
+
+<div class="section">
+  <div class="section-label" id="sectionLabel">— IZBERI TRENING —</div>
+  <div id="exerciseList"></div>
+</div>
+
+<button class="save-btn" onclick="saveWorkout()" id="saveBtn" style="display:none">💾 SHRANI TRENING</button>
+
+<button class="history-btn" onclick="openHistory()">
+  📋 Pregled zgodovine treningov
+</button>
+
+<div class="toast" id="toast">Trening shranjen! 💪</div>
+
+<div class="modal" id="historyModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">ZGODOVINA</div>
+      <button class="modal-close" onclick="closeHistory()">✕</button>
+    </div>
+    <div id="historyContent"></div>
+  </div>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwxtDqn-aLREv9jOOd5JE0S2DGJdRjAIs3r1wbt9YOXR7kqWeuYFrEZWfcK3txvzOs6/exec';
+
+const WORKOUTS = {
+  push: [
+    { name: 'Smith incline bench press', sets: 3, lastKg: 65, lastRep: 8, pavza: '3 min' },
+    { name: 'Fly machine', sets: 3, lastKg: 110, lastRep: 8, pavza: '1.5 min' },
+    { name: 'Rear delt flys', sets: 3, lastKg: 110, lastRep: 8, pavza: '1.5 min' },
+    { name: 'Seated cable press', sets: 3, lastKg: 36, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Triceps pushdown — vrv', sets: 3, lastKg: 35, lastRep: 12, pavza: '1.5 min' },
+    { name: 'Lateral raises', sets: 3, lastKg: 16, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Triceps pushdown čez ramo', sets: 3, lastKg: 9, lastRep: 10, pavza: '1.5 min' },
+  ],
+  pull: [
+    { name: 'Pull downs — širok nastavek', sets: 3, lastKg: 80, lastRep: 8, pavza: '1.5 min' },
+    { name: 'Seated rows', sets: 3, lastKg: 140, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Close grip seated row', sets: 3, lastKg: 90, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Standing lat pull down', sets: 3, lastKg: 35, lastRep: 12, pavza: '1.5 min' },
+    { name: 'Mašina za spodnji hrbet', sets: 3, lastKg: 10, lastRep: 12, pavza: '1.5 min' },
+    { name: 'Seated hammer curls', sets: 3, lastKg: 15, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Standing curls — vrv', sets: 3, lastKg: 60, lastRep: 10, pavza: '1.5 min' },
+  ],
+  legs: [
+    { name: 'Leg press', sets: 4, lastKg: 140, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Leg extension', sets: 4, lastKg: 120, lastRep: 8, pavza: '1.5 min' },
+    { name: 'Knee flexion machine', sets: 4, lastKg: 150, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Hip abductor machine', sets: 4, lastKg: 90, lastRep: 10, pavza: '1.5 min' },
+    { name: 'Calf raise', sets: 4, lastKg: 0, lastRep: 15, pavza: '1.5 min' },
+  ]
+};
+
+let currentDay = null;
+let inputs = {};
+
+function selectDay(day) {
+  currentDay = day;
+  inputs = {};
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.day-btn.${day}`).classList.add('active');
+
+  const labels = { push: '— PUSH TRENING —', pull: '— PULL TRENING —', legs: '— LEGS TRENING —' };
+  document.getElementById('sectionLabel').textContent = labels[day];
+  document.getElementById('saveBtn').style.display = 'block';
+
+  const list = document.getElementById('exerciseList');
+  list.innerHTML = '';
+
+  WORKOUTS[day].forEach((ex, i) => {
+    const card = document.createElement('div');
+    card.className = 'exercise-card';
+    card.id = `card-${i}`;
+
+    let setsHtml = `
+      <div class="sets-grid-header">
+        <div class="grid-label"></div>
+        <div class="grid-label">KG</div>
+        <div class="grid-label">REP</div>
+        <div class="grid-label">ODSTOP.</div>
+      </div>
+    `;
+
+    for (let s = 1; s <= ex.sets; s++) {
+      setsHtml += `
+        <div class="sets-grid">
+          <div class="set-num">${s}</div>
+          <input class="set-input" type="number" inputmode="decimal" placeholder="${ex.lastKg || '—'}"
+            id="kg-${i}-${s}" onchange="markChanged(this, ${i}, ${s})">
+          <input class="set-input" type="number" inputmode="decimal" placeholder="${ex.lastRep}"
+            id="rep-${i}-${s}" onchange="markChanged(this, ${i}, ${s})">
+          <input class="set-input" type="text" placeholder="ok"
+            id="note-${i}-${s}">
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="ex-header" onclick="toggleCard(${i})">
+        <div class="ex-num">${i+1}</div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name} <span class="pavza-badge">${ex.pavza}</span></div>
+          <div class="ex-last">Zadnjič: ${ex.lastKg ? ex.lastKg + ' kg' : '—'} × ${ex.lastRep} rep × ${ex.sets} seti</div>
+        </div>
+        <div class="ex-chevron" id="chev-${i}">▼</div>
+      </div>
+      <div class="ex-body" id="body-${i}">
+        ${setsHtml}
+        <textarea class="notes-input" placeholder="Opomba..." id="exnote-${i}"></textarea>
+      </div>
+    `;
+
+    list.appendChild(card);
+  });
+}
+
+function toggleCard(i) {
+  const body = document.getElementById(`body-${i}`);
+  const chev = document.getElementById(`chev-${i}`);
+  const card = document.getElementById(`card-${i}`);
+  const open = body.classList.toggle('open');
+  chev.classList.toggle('open', open);
+  card.classList.toggle('active-card', open);
+}
+
+function markChanged(el, exIdx, setIdx) {
+  const kg = document.getElementById(`kg-${exIdx}-${setIdx}`).value;
+  const lastKg = WORKOUTS[currentDay][exIdx].lastKg;
+  if (kg && parseFloat(kg) > lastKg) {
+    el.classList.add('changed');
+  } else {
+    el.classList.remove('changed');
+  }
+}
+
+async function saveWorkout() {
+  if (!currentDay) return;
+
+  const date = new Date().toLocaleDateString('sl-SI');
+  const time = new Date().toLocaleTimeString('sl-SI', {hour: '2-digit', minute: '2-digit'});
+  const exercises = [];
+
+  WORKOUTS[currentDay].forEach((ex, i) => {
+    const sets = [];
+    for (let s = 1; s <= ex.sets; s++) {
+      const kg = document.getElementById(`kg-${i}-${s}`)?.value || ex.lastKg;
+      const rep = document.getElementById(`rep-${i}-${s}`)?.value || ex.lastRep;
+      const note = document.getElementById(`note-${i}-${s}`)?.value || '';
+      sets.push({ kg: kg || ex.lastKg, rep: rep || ex.lastRep, note });
+    }
+    const exNote = document.getElementById(`exnote-${i}`)?.value || '';
+    exercises.push({ name: ex.name, sets, note: exNote });
+  });
+
+  const entry = { date, time, day: currentDay, exercises };
+
+  // Shrani lokalno
+  try {
+    let history = [];
+    try {
+      const existing = await window.storage.get('workout_history');
+      if (existing) history = JSON.parse(existing.value);
+    } catch(e) {}
+    history.unshift(entry);
+    if (history.length > 50) history = history.slice(0, 50);
+    await window.storage.set('workout_history', JSON.stringify(history));
+  } catch(e) {
+    try {
+      let history = JSON.parse(localStorage.getItem('workout_history') || '[]');
+      history.unshift(entry);
+      localStorage.setItem('workout_history', JSON.stringify(history));
+    } catch(e2) {}
+  }
+
+  // Pošlji v Google Sheets
+  try {
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = '⏳ POŠILJAM...';
+    btn.style.opacity = '0.7';
+
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+
+    btn.textContent = '💾 SHRANI TRENING';
+    btn.style.opacity = '1';
+    showToast('✅ Shranjeno v Google Sheets!');
+  } catch(err) {
+    document.getElementById('saveBtn').textContent = '💾 SHRANI TRENING';
+    document.getElementById('saveBtn').style.opacity = '1';
+    showToast('💾 Shranjeno lokalno!');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || '💾 Shranjeno!';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function openHistory() {
+  let history = [];
+  try {
+    const existing = await window.storage.get('workout_history');
+    if (existing) history = JSON.parse(existing.value);
+  } catch(e) {
+    try {
+      history = JSON.parse(localStorage.getItem('workout_history') || '[]');
+    } catch(e2) {}
+  }
+
+  const content = document.getElementById('historyContent');
+  if (history.length === 0) {
+    content.innerHTML = '<div class="empty">Še ni shranjenih treningov.</div>';
+  } else {
+    content.innerHTML = history.map(entry => {
+      const dayNames = { push: 'PUSH', pull: 'PULL', legs: 'LEGS' };
+      const exSummary = entry.exercises.map(ex => {
+        const sets = ex.sets.map(s => `${s.kg}kg×${s.rep}`).join(' · ');
+        return `<b>${ex.name}</b>: ${sets}`;
+      }).join('<br>');
+
+      return `
+        <div class="history-entry">
+          <div class="history-date">${entry.date} ob ${entry.time}</div>
+          <span class="tag ${entry.day}">${dayNames[entry.day]}</span>
+          <div class="history-exercises">${exSummary}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function closeHistory() {
+  document.getElementById('historyModal').classList.remove('open');
+}
+
+// Set date
+const now = new Date();
+document.getElementById('dateTag').textContent = now.toLocaleDateString('sl-SI', {weekday:'short', day:'numeric', month:'short'});
+</script>
+</body>
+</html>
